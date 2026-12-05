@@ -1,0 +1,12 @@
+name: Validate infrastructure
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n scripts/bootstrap.sh scripts/deploy.sh scripts/start-llm.sh
+      - run: python3 -m py_compile scripts/benchmark-llm.py
+      - run: docker compose --profile llm config --quiet
